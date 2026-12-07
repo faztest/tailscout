@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TailScout — Solana Long-Tail Due-Diligence Agent</title>
+<style>
+  :root { --bg:#0e1116; --card:#171c26; --line:#2a3140; --txt:#e8ecf3; --mut:#9aa5b8;
+    --acc:#5eead4; --warn:#fbbf24; --bad:#f87171; --good:#4ade80; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  header { padding:28px 20px 8px; max-width:980px; margin:0 auto; }
+  h1 { margin:0 0 4px; font-size:26px; } h1 span { color:var(--acc); }
+  header p { color:var(--mut); margin:4px 0 0; max-width:720px; }
+  main { max-width:980px; margin:0 auto; padding:16px 20px 40px; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0; }
+  .tabs button { background:var(--card); color:var(--txt); border:1px solid var(--line);
+    padding:9px 14px; border-radius:999px; cursor:pointer; font-size:14px; }
+  .tabs button.on { background:var(--acc); color:#06251f; border-color:var(--acc); font-weight:700; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin:12px 0; }
+  label { display:block; color:var(--mut); font-size:13px; margin:10px 0 4px; }
+  input, select { width:100%; padding:11px 12px; border-radius:9px; border:1px solid var(--line);
+    background:#0e1116; color:var(--txt); font-size:15px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:640px){ .row{grid-template-columns:1fr;} }
+  .btn { margin-top:14px; background:var(--acc); color:#06251f; border:0; padding:12px 20px;
+    border-radius:9px; font-weight:700; font-size:15px; cursor:pointer; width:100%; }
+  .btn:disabled { opacity:.55; cursor:wait; }
+  .mut { color:var(--mut); font-size:13px; }
+  .banner { background:#3a2b00; border:1px solid var(--warn); color:#fde68a; padding:10px 14px;
+    border-radius:10px; margin:12px 0; font-weight:600; }
+  .gauge { height:14px; background:#0e1116; border-radius:999px; overflow:hidden; border:1px solid var(--line); }
+  .gauge i { display:block; height:100%; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:12px 0; }
+  .stat { background:#0e1116; border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .stat b { display:block; font-size:19px; } .stat span { color:var(--mut); font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mut); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+  .pill.good { background:#14532d; color:#86efac; } .pill.warn { background:#451a03; color:#fcd34d; }
+  .pill.bad { background:#450a0a; color:#fca5a5; }
+  a { color:var(--acc); } ul { margin:8px 0; padding-left:20px; }
+  pre { background:#0e1116; border:1px solid var(--line); border-radius:10px; padding:12px;
+    overflow:auto; font-size:12.5px; max-height:420px; }
+  footer { color:var(--mut); font-size:13px; padding:0 20px 30px; max-width:980px; margin:0 auto; }
+  .examples button { background:none; border:1px solid var(--line); color:var(--acc); border-radius:999px;
+    padding:4px 10px; margin:2px; cursor:pointer; font-size:12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>TailScout <span>— Solana Long-Tail Due-Diligence Agent</span></h1>
+  <p>Give it a Solana mint or ticker. It pulls live CoinGecko onchain data, checks mint &amp; freeze
+  authority onchain via Solana RPC, and writes a grounded memo — every figure links to its source.
+  Research &amp; monitoring only: it never trades and never moves funds.</p>
+</header>
+<main>
+  <div class="tabs" id="tabs">
+    <button data-tab="memo" class="on">Due Diligence</button>
+    <button data-tab="scout">Scout New Pools</button>
+    <button data-tab="why">Why Did It Move?</button>
+    <button data-tab="wallet">Wallet Check</button>
+  </div>
+
+  <div class="card">
+    <label><input type="checkbox" id="fixture" style="width:auto"> Use captured fixture data (labelled FIXTURE — local UI testing only, not live results)</label>
+    <div id="form-memo">
+      <label>Token mint address or ticker</label>
+      <input id="q" value="So11111111111111111111111111111111111111112" placeholder="e.g. BONK or DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">
+      <div class="examples mut">Try:
+        <button data-q="So11111111111111111111111111111111111111112">SOL (wrapped)</button>
+        <button data-q="BONK">BONK</button>
+        <button data-q="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK mint</button>
+      </div>
+      <button class="btn" id="run-memo">Run due-diligence memo</button>
+    </div>
+    <div id="form-scout" hidden>
+      <div class="row">
+        <div><label>Min. liquidity (USD)</label><input id="minliq" type="number" value="5000"></div>
+        <div><label>Max pool age (hours)</label><input id="maxage" type="number" value="48"></div>
+      </div>
+      <button class="btn" id="run-scout">Run scout</button>
+    </div>
+    <div id="form-why" hidden>
+      <label>Token mint address or ticker</label>
+      <input id="q2" value="BONK" placeholder="e.g. BONK">
+      <button class="btn" id="run-why">Explain the move</button>
+    </div>
+    <div id="form-wallet" hidden>
+      <label>Solana wallet address</label>
+      <input id="addr" placeholder="e.g. a Solana wallet address">
+      <button class="btn" id="run-wallet">Check wallet holdings</button>
+    </div>
+  </div>
+
+  <div id="out"></div>
+</main>
+<footer>Data by CoinGecko API · Mint/freeze authority verified onchain via Solana RPC ·
+TailScout never trades or moves funds. Built for the Superteam Earn / CoinGecko Long Tail hackathon, AI Agents track, 1–15 Dec 2026.</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt$ = v => v == null ? '—' : '$' + Number(v).toLocaleString(undefined, {maximumFractionDigits: v < 1 ? 6 : 2});
+const fmtPct = v => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tab = 'memo';
+
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['memo','scout','why','wallet'].forEach(t => $('#form-' + t).hidden = t !== tab);
+  $('#out').innerHTML = '';
+});
+document.querySelectorAll('.examples button').forEach(b => b.onclick = () => { $('#q').value = b.dataset.q; });
+
+async function call(path) {
+  const r = await fetch(path);
+  return r.json();
+}
+function banner(d) {
+  return d.fixture ? `<div class="banner">FIXTURE — captured real data on 2026-12-07, for local UI testing only. Not a live result.</div>` : '';
+}
+function sourcesHtml(d) {
+  if (!d.sources?.length) return '';
+  return `<h3>Sources — every figure traces to one of these</h3><ul>` +
+    d.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a> <span class="mut">${esc(s.endpoint)}</span></li>`).join('') + `</ul>`;
+}
+function gapsHtml(d) {
+  if (!d.data_gaps?.length) return '';
+  return `<h3>Data gaps (what we could not fetch, and why)</h3><ul>` +
+    d.data_gaps.map(g => `<li>${esc(g.endpoint)} — ${esc(g.reason)}${g.key_gated ? ' <b>(needs a CoinGecko API key)</b>' : ''}</li>`).join('') + `</ul>`;
+}
+function spark(points) {
+  if (!points?.length) return '';
+  const vals = points.map(p => p[1]), mn = Math.min(...vals), mx = Math.max(...vals);
+  const w = 560, h = 90;
+  const xy = points.map((p, i) => `${(i / (points.length - 1)) * w},${h - 6 - ((p[1] - mn) / ((mx - mn) || 1)) * (h - 12)}`).join(' ');
+  return `<h3>Price — last 7 days</h3><svg viewBox="0 0 ${w} ${h}" width="100%" height="90" style="background:#0e1116;border:1px solid #2a3140;border-radius:10px"><polyline points="${xy}" fill="none" stroke="#5eead4" stroke-width="2"/></svg>`;
+}
+function riskHtml(r) {
+  if (r.score == null) return `<p><b>Risk:</b> ${esc(r.verdict)}</p>`;
+  const cls = r.score >= 80 ? 'good' : r.score >= 60 ? 'warn' : 'bad';
+  const col = r.score >= 80 ? 'var(--good)' : r.score >= 60 ? 'var(--warn)' : 'var(--bad)';
+  return `<h3>Risk score: ${r.score}/100 <span class="pill ${cls}">${esc(r.verdict)}</span></h3>
+    ${r.confidence ? `<p class="mut">Confidence: ${esc(r.confidence)}</p>` : ''}
+    <div class="gauge"><i style="width:${r.score}%;background:${col}"></i></div>
+    <ul>${r.reasons.map(x => `<li>${x.deduction ? `<b>−${x.deduction}</b> — ` : ''}${esc(x.reason)}</li>`).join('')}</ul>`;
+}
+function memoHtml(d) {
+  if (!d.ok) return `<div class="card"><b>Error:</b> ${esc(d.error || 'unknown')}</div>`;
+  const t = d.token || {}, p = d.top_pool || {}, m = d.market || {};
+  const age = p.created_at ? ((Date.now() - new Date(p.created_at)) / 3600000).toFixed(1) + 'h' : '—';
+  return `${banner(d)}
+  <div class="card"><h2 style="margin-top:0">${esc(t.symbol || d.query)} ${t.name ? '— ' + esc(t.name) : ''}</h2>
+    <p class="mut">Mint: <code>${esc(d.mint || '—')}</code> · Resolved via: ${esc(d.resolved_via || '—')} · Generated ${esc(d.generated_at || '')} · ${d.key_present ? 'CoinGecko Pro key in use' : 'Public demo API (no key) — some endpoints unavailable, see data gaps'}</p>
+    <div class="grid">
+      <div class="stat"><b>${fmt$(t.price_usd ?? m.price_usd)}</b><span>Price (USD)</span></div>
+      <div class="stat"><b>${fmtPct((p.price_change || {}).h24 ?? m.change_24h_pct)}</b><span>24h change</span></div>
+      <div class="stat"><b>${fmt$(t.fdv_usd)}</b><span>Fully diluted valuation</span></div>
+      <div class="stat"><b>${fmt$(t.volume_24h_usd)}</b><span>24h volume</span></div>
+      <div class="stat"><b>${fmt$(p.reserve_usd)}</b><span>Top-pool liquidity</span></div>
+      <div class="stat"><b>${esc(age)}</b><span>Top-pool age</span></div>
+    </div>
+    ${spark(d.history_7d)}
+    ${riskHtml(d.risk)}
+    <h3>Security — verified onchain</h3>
+    <table><tr><th>Check</th><th>Result</th></tr>
+      <tr><td>Mint authority</td><td>${d.authority?.checked ? (d.authority.mint_authority ? `<span class="pill bad">LIVE — ${esc(d.authority.mint_authority)}</span>` : '<span class="pill good">Renounced (null)</span>') : 'Not verified — ' + esc(d.authority?.error || '')}</td></tr>
+      <tr><td>Freeze authority</td><td>${d.authority?.checked ? (d.authority.freeze_authority ? `<span class="pill bad">LIVE</span>` : '<span class="pill good">Renounced (null)</span>') : 'Not verified'}</td></tr>
+      <tr><td>Top 10 holders</td><td>${d.holders_top10_pct != null ? d.holders_top10_pct.toFixed(1) + '% of supply' : 'Unavailable without a CoinGecko API key'}</td></tr>
+    </table>
+    ${d.comparables?.length ? `<h3>Same-category comparables</h3><table><tr><th>Token</th><th>Price</th><th>24h</th><th>Market cap</th></tr>${d.comparables.map(c => `<tr><td>${esc(c.symbol)}</td><td>${fmt$(c.price_usd)}</td><td>${fmtPct(c.change_24h_pct)}</td><td>${fmt$(c.market_cap_usd)}</td></tr>`).join('')}</table>` : ''}
+    ${sourcesHtml(d)}${gapsHtml(d)}
+    <p><a href="https://solscan.io/token/${esc(d.mint || '')}" target="_blank" rel="noopener">View on Solscan ↗</a></p>
+  </div>
+  <details class="card"><summary>Raw JSON (for judges / debugging)</summary><pre>${esc(JSON.stringify(d, null, 2))}</pre></details>`;
+}
+function scoutHtml(d) {
+  if (!d.ok) return `<div class="card"><b>Error:</b> ${esc(d.error || 'unknown')}</div>`;
+  const row = x => `<tr><td>${esc(x.name || x.mint || '')}<br><span class="mut">${esc(x.mint || '')}</span></td><td>${fmt$(x.price_usd)}</td><td>${fmt$(x.liquidity_usd)}</td><td>${x.age_hours ?? '—'}h</td><td>${x.drop_reason ? esc(x.drop_reason) : (x.mint_authority ? '<span class="pill bad">mint live</span>' : '<span class="pill good">mint renounced</span>')}</td></tr>`;
+  return `${banner(d)}<div class="card"><h2 style="margin-top:0">Scout brief — newest Solana pools</h2>
+    <p class="mut">Filters: liquidity ≥ $${Number(d.filters.min_liquidity_usd).toLocaleString()}, age ≤ ${d.filters.max_age_hours}h · ${d.key_present ? 'Megafilter (Analyst plan)' : 'Public new-pools feed (no key)'}</p>
+    <h3>Passed (${d.passed.length})</h3>
+    ${d.passed.length ? `<table><tr><th>Pool / token</th><th>Price</th><th>Liquidity</th><th>Age</th><th>Authority</th></tr>${d.passed.map(row).join('')}</table>` : '<p>No pools passed the filters.</p>'}
+    <h3>Dropped (${d.dropped.length}) — with reasons</h3>
+    ${d.dropped.length ? `<table><tr><th>Pool / token</th><th>Price</th><th>Liquidity</th><th>Age</th><th>Why dropped</th></tr>${d.dropped.map(row).join('')}</table>` : '<p>Nothing dropped.</p>'}
+    ${sourcesHtml(d)}${gapsHtml(d)}</div>`;
+}
+function whyHtml(d) {
+  if (!d.ok) return `<div class="card"><b>Error:</b> ${esc(d.error || 'unknown')}</div>`;
+  return `${banner(d)}<div class="card"><h2 style="margin-top:0">Why did it move? — ${esc((d.memo.token || {}).symbol || d.query)}</h2>
+    <p>24h change: <b>${fmtPct(d.change_24h_pct)}</b></p>
+    <ul>${d.explanation.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
+    ${d.context.trending ? `<h3>Trending on CoinGecko right now</h3><p class="mut">${d.context.trending.map(t => esc(t.symbol)).join(' · ')}</p>` : ''}
+    ${d.context.top_gainers_24h ? `<h3>Top gainers 24h</h3><p class="mut">${d.context.top_gainers_24h.map(t => esc(t.symbol) + ' ' + fmtPct(t.change_pct)).join(' · ')}</p>` : ''}
+    ${sourcesHtml(d)}${gapsHtml(d)}</div>${memoHtml(d.memo)}`;
+}
+function walletHtml(d) {
+  if (!d.ok) return `<div class="card"><b>Error:</b> ${esc(d.error || 'unknown')}</div>`;
+  return `<div class="card"><h2 style="margin-top:0">Wallet holdings</h2>
+    <p class="mut">Address: <code>${esc(d.address)}</code> · ${d.priced_holdings}/${d.holdings.length} holdings priced · Total (priced only): <b>${fmt$(d.total_value_usd)}</b></p>
+    <p class="mut">${esc(d.price_note)}</p>
+    <table><tr><th>Mint</th><th>Amount</th><th>Price</th><th>24h</th><th>Value</th></tr>
+    ${d.holdings.map(h => `<tr><td><code>${esc(h.mint.slice(0, 8))}…${esc(h.mint.slice(-4))}</code></td><td>${Number(h.amount).toLocaleString()}</td><td>${fmt$(h.price_usd)}</td><td>${fmtPct(h.change_24h_pct)}</td><td>${fmt$(h.value_usd)}</td></tr>`).join('')}</table>
+    ${sourcesHtml(d)}</div>`;
+}
+async function run(kind, path, btn, render) {
+  btn.disabled = true; const out = $('#out');
+  out.innerHTML = '<div class="card">Working — fetching live CoinGecko + Solana data…</div>';
+  try { const d = await call(path); out.innerHTML = render(d); }
+  catch (e) { out.innerHTML = `<div class="card"><b>Request failed:</b> ${esc(e.message)}</div>`; }
+  btn.disabled = false;
+}
+const fx = () => $('#fixture').checked ? '&fixture=1' : '';
+$('#run-memo').onclick = e => run('memo', `/api/memo?q=${encodeURIComponent($('#q').value)}${fx()}`, e.target, memoHtml);
+$('#run-scout').onclick = e => run('scout', `/api/scout?min_liquidity_usd=${$('#minliq').value}&max_age_hours=${$('#maxage').value}${fx()}`, e.target, scoutHtml);
+$('#run-why').onclick = e => run('why', `/api/why-moved?q=${encodeURIComponent($('#q2').value)}${fx()}`, e.target, whyHtml);
+$('#run-wallet').onclick = e => run('wallet', `/api/wallet?address=${encodeURIComponent($('#addr').value)}`, e.target, walletHtml);
+fetch('/api/health').then(r => r.json()).then(h => {
+  if (!h.key_present) {
+    $('#out').innerHTML = '<div class="card"><b>No CoinGecko API key set.</b> The dashboard still works on the public demo API (token price, single-token onchain data, new pools, search, trending, Solana RPC). Pools list, token info/holders, megafilter and top gainers/losers need the Analyst key — set <code>COINGECKO_API_KEY</code> in <code>.env</code> and restart. Fixture mode is available for offline UI testing.</div>';
+  }
+});
+// Deep-linking for demos / screenshots: ?tab=memo& q=BONK &fixture=1&autorun=1
+(function () {
+  const p = new URLSearchParams(location.search);
+  if (p.get('tab')) document.querySelector(`#tabs button[data-tab="${p.get('tab')}"]`)?.click();
+  if (p.get('q')) { $('#q').value = p.get('q'); $('#q2').value = p.get('q'); }
+  if (p.get('address')) $('#addr').value = p.get('address');
+  if (p.get('fixture') === '1') $('#fixture').checked = true;
+  if (p.get('autorun') === '1') {
+    const btn = { memo: '#run-memo', scout: '#run-scout', why: '#run-why', wallet: '#run-wallet' }[tab];
+    setTimeout(() => document.querySelector(btn)?.click(), 300);
+  }
+})();
+</script>
+</body>
+</html>

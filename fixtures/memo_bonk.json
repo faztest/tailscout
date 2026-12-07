@@ -1,0 +1,229 @@
+{
+  "ok": true,
+  "query": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+  "mode": "live",
+  "key_present": false,
+  "resolved_via": "mint address",
+  "generated_at": "2026-12-07T03:22:31Z",
+  "sources": [
+    {
+      "label": "Onchain token (price, FDV, volume)",
+      "endpoint": "/onchain/networks/solana/tokens/{mint}",
+      "url": "https://www.coingecko.com/en/coins/"
+    },
+    {
+      "label": "Simple price (fallback, public)",
+      "endpoint": "/simple/price?ids=bonk",
+      "url": "https://docs.coingecko.com/reference/simple/price?ids=bonk"
+    },
+    {
+      "label": "Mint/freeze authority (onchain)",
+      "endpoint": "Solana RPC getAccountInfo",
+      "url": "https://solscan.io/token/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+    },
+    {
+      "label": "Coin market data + 7d history",
+      "endpoint": "/coins/bonk",
+      "url": "https://docs.coingecko.com/reference/coins/bonk"
+    }
+  ],
+  "data_gaps": [
+    {
+      "endpoint": "/onchain/networks/solana/tokens/{mint}",
+      "reason": "Remote end closed connection without response",
+      "key_gated": false
+    },
+    {
+      "endpoint": "/onchain/networks/solana/tokens/{mint}/pools",
+      "reason": "Remote end closed connection without response",
+      "key_gated": false
+    },
+    {
+      "endpoint": "/onchain/networks/solana/tokens/{mint}/info",
+      "reason": "Remote end closed connection without response",
+      "key_gated": false
+    }
+  ],
+  "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+  "token": {
+    "price_usd": 1.92e-06,
+    "market_cap_usd": 168564954.23061237,
+    "volume_24h_usd": 23627552.332329333,
+    "change_24h_pct": 8.497267330714326,
+    "symbol": "BONK"
+  },
+  "coin_id": "bonk",
+  "top_pool": null,
+  "authority": {
+    "checked": true,
+    "mint_authority": null,
+    "freeze_authority": null,
+    "decimals": 5,
+    "supply": "8799426255297852239",
+    "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  "token_info": null,
+  "holders_top10_pct": null,
+  "market": {
+    "market_cap_rank": 159,
+    "categories": [
+      "BNB Chain Ecosystem",
+      "Solana Ecosystem",
+      "Polygon Ecosystem",
+      "Meme",
+      "Arbitrum Ecosystem",
+      "Ethereum Ecosystem",
+      "Aptos Ecosystem",
+      "Dog-Themed",
+      "Solana Meme",
+      "Neon Ecosystem",
+      "GMCI Meme Index",
+      "GMCI Index",
+      "Made in USA",
+      "Unichain Ecosystem",
+      "Coinbase 50 Index",
+      "4chan-Themed"
+    ],
+    "price_usd": 1.91e-06,
+    "change_24h_pct": 8.16798,
+    "change_7d_pct": -7.96353,
+    "ath_usd": 5.825e-05,
+    "atl_usd": 8.6142e-08,
+    "total_volume_usd": 23574099.0
+  },
+  "history_7d": [
+    [
+      1796011200000,
+      2.076427194851377e-06
+    ],
+    [
+      1796032800000,
+      2.080948358307617e-06
+    ],
+    [
+      1796054400000,
+      2.0753847091996664e-06
+    ],
+    [
+      1796076000000,
+      2.103548204654994e-06
+    ],
+    [
+      1796097600000,
+      2.2325841823329627e-06
+    ],
+    [
+      1796119200000,
+      2.182813596298864e-06
+    ],
+    [
+      1796140800000,
+      2.200900323531424e-06
+    ],
+    [
+      1796162400000,
+      2.1608841208582726e-06
+    ],
+    [
+      1796184000000,
+      2.134082502053379e-06
+    ],
+    [
+      1796205600000,
+      2.160463653276401e-06
+    ],
+    [
+      1796227200000,
+      2.1620367378270883e-06
+    ],
+    [
+      1796248800000,
+      2.1323879207410847e-06
+    ],
+    [
+      1796270400000,
+      2.13851561144732e-06
+    ],
+    [
+      1796292000000,
+      1.9935127785087115e-06
+    ],
+    [
+      1796313600000,
+      2.115703775071283e-06
+    ],
+    [
+      1796335200000,
+      2.0649605163631595e-06
+    ],
+    [
+      1796356800000,
+      2.0365641723341475e-06
+    ],
+    [
+      1796378400000,
+      1.9777131214372005e-06
+    ],
+    [
+      1796400000000,
+      1.9760648353991406e-06
+    ],
+    [
+      1796421600000,
+      1.907960466365589e-06
+    ],
+    [
+      1796443200000,
+      1.7255800815646816e-06
+    ],
+    [
+      1796464800000,
+      1.7447297136139205e-06
+    ],
+    [
+      1796486400000,
+      1.6496784861582357e-06
+    ],
+    [
+      1796508000000,
+      1.758169951092159e-06
+    ],
+    [
+      1796529600000,
+      1.7587659573015326e-06
+    ],
+    [
+      1796551200000,
+      1.7769039083370879e-06
+    ],
+    [
+      1796572800000,
+      1.881346425754657e-06
+    ],
+    [
+      1796594400000,
+      1.860488275515069e-06
+    ],
+    [
+      1796613700000,
+      1.915905556339562e-06
+    ]
+  ],
+  "comparables": [],
+  "risk": {
+    "score": 95,
+    "verdict": "Low risk",
+    "confidence": "medium \u2014 top-pool liquidity/age unknown without a key",
+    "reasons": [
+      {
+        "deduction": 0,
+        "reason": "Mint authority is renounced (null) \u2014 no new supply can be minted."
+      },
+      {
+        "deduction": 5,
+        "reason": "Top-pool liquidity unknown (pool detail needs a CoinGecko API key)."
+      }
+    ]
+  },
+  "captured_at": "2026-12-07T03:22:56Z"
+}

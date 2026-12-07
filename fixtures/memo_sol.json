@@ -1,0 +1,217 @@
+{
+  "ok": true,
+  "query": "So11111111111111111111111111111111111111112",
+  "mode": "live",
+  "key_present": false,
+  "resolved_via": "mint address",
+  "generated_at": "2026-12-07T03:22:05Z",
+  "sources": [
+    {
+      "label": "Onchain token (price, FDV, volume)",
+      "endpoint": "/onchain/networks/solana/tokens/{mint}",
+      "url": "https://www.coingecko.com/en/coins/wrapped-solana"
+    },
+    {
+      "label": "Mint/freeze authority (onchain)",
+      "endpoint": "Solana RPC getAccountInfo",
+      "url": "https://solscan.io/token/So11111111111111111111111111111111111111112"
+    },
+    {
+      "label": "Coin market data + 7d history",
+      "endpoint": "/coins/wrapped-solana",
+      "url": "https://docs.coingecko.com/reference/coins/wrapped-solana"
+    }
+  ],
+  "data_gaps": [
+    {
+      "endpoint": "/onchain/networks/solana/tokens/{mint}/pools",
+      "reason": "Remote end closed connection without response",
+      "key_gated": false
+    },
+    {
+      "endpoint": "/onchain/networks/solana/tokens/{mint}/info",
+      "reason": "Remote end closed connection without response",
+      "key_gated": false
+    }
+  ],
+  "mint": "So11111111111111111111111111111111111111112",
+  "token": {
+    "mint": "So11111111111111111111111111111111111111112",
+    "name": "Wrapped SOL",
+    "symbol": "SOL",
+    "decimals": 9,
+    "price_usd": 61.213483656,
+    "fdv_usd": 840565731.847206,
+    "market_cap_usd": 840262390.140121,
+    "volume_24h_usd": 2165745732.90048,
+    "total_supply": 13731708.7942704,
+    "coingecko_coin_id": "wrapped-solana",
+    "image_url": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989",
+    "top_pool_ids": [
+      "3Hs75kjRUiULNiVnMp1VhSQA9ff48uye6sTMgnRVhLEM",
+      "9yHGU79kpoPjjtWhrbdtNNyyDj2nzBQYsVezh4q4G1Si",
+      "AEEgRhhrLySNQ8mnhjuM14MWH43nKcATSyEZc4QYRnNL"
+    ]
+  },
+  "coin_id": "wrapped-solana",
+  "top_pool": null,
+  "authority": {
+    "checked": true,
+    "mint_authority": null,
+    "freeze_authority": null,
+    "decimals": 9,
+    "supply": "0",
+    "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  "token_info": null,
+  "holders_top10_pct": null,
+  "market": {
+    "market_cap_rank": null,
+    "categories": [
+      "Crypto-Backed Tokens",
+      "Wrapped-Tokens",
+      "Solana Ecosystem"
+    ],
+    "price_usd": 61.47,
+    "change_24h_pct": 4.10701,
+    "change_7d_pct": -14.42422,
+    "ath_usd": 290.3,
+    "atl_usd": 8.11,
+    "total_volume_usd": 340948617.0
+  },
+  "history_7d": [
+    [
+      1796011200000,
+      71.90843303187108
+    ],
+    [
+      1796032800000,
+      71.14863365579608
+    ],
+    [
+      1796054400000,
+      70.65708793632749
+    ],
+    [
+      1796076000000,
+      71.3136751026977
+    ],
+    [
+      1796097600000,
+      73.80564985106751
+    ],
+    [
+      1796119200000,
+      73.37251481213592
+    ],
+    [
+      1796140800000,
+      73.38564008727253
+    ],
+    [
+      1796162400000,
+      73.12030277374224
+    ],
+    [
+      1796184000000,
+      72.43138923827124
+    ],
+    [
+      1796205600000,
+      72.27818667732217
+    ],
+    [
+      1796227200000,
+      72.10593980398951
+    ],
+    [
+      1796248800000,
+      71.53002339936535
+    ],
+    [
+      1796270400000,
+      71.13659144951886
+    ],
+    [
+      1796292000000,
+      65.0790341397392
+    ],
+    [
+      1796313600000,
+      68.06991273117103
+    ],
+    [
+      1796335200000,
+      69.27609156458966
+    ],
+    [
+      1796356800000,
+      68.05307652228966
+    ],
+    [
+      1796378400000,
+      66.44418475100724
+    ],
+    [
+      1796400000000,
+      64.23903955911568
+    ],
+    [
+      1796421600000,
+      60.60118302422196
+    ],
+    [
+      1796443200000,
+      56.16182475379102
+    ],
+    [
+      1796464800000,
+      56.78009452196608
+    ],
+    [
+      1796486400000,
+      54.1136606186079
+    ],
+    [
+      1796508000000,
+      57.08816225082299
+    ],
+    [
+      1796529600000,
+      59.09511703424399
+    ],
+    [
+      1796551200000,
+      59.35982866843417
+    ],
+    [
+      1796572800000,
+      61.62271277002134
+    ],
+    [
+      1796594400000,
+      61.474006035583564
+    ],
+    [
+      1796613680000,
+      61.47694128504639
+    ]
+  ],
+  "comparables": [],
+  "risk": {
+    "score": 95,
+    "verdict": "Low risk",
+    "confidence": "medium \u2014 top-pool liquidity/age unknown without a key",
+    "reasons": [
+      {
+        "deduction": 0,
+        "reason": "Mint authority is renounced (null) \u2014 no new supply can be minted."
+      },
+      {
+        "deduction": 5,
+        "reason": "Top-pool liquidity unknown (pool detail needs a CoinGecko API key)."
+      }
+    ]
+  },
+  "captured_at": "2026-12-07T03:22:31Z"
+}
